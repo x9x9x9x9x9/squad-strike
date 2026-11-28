@@ -6,7 +6,26 @@ and credits are on the [project page](https://github.com/x9x9x9x9x9/squad-strike
 
 You need your own **Super Smash Bros. Melee NTSC-U 1.02 (GALE01)** disc image.
 
-## What's new in v1.1.01
+## What's new in v1.1.02
+
+- **Other HD textures (Graphics).** Turns on the Melee HD texture pack by the
+  Melee HD team: HD menus, character select, HUD, hit effects, stages and
+  some character textures. It is not in the download: turning it on
+  downloads it (790 MB) and installs it. If that fails, **Open page** and
+  **Choose zip** install it by hand. It only changes what you see, so your
+  online partner does not need it. **Custom HD textures** now says what it
+  does: your own Dolphin-format textures from a `textures` folder.
+- **Fix:** a crash as Pokemon Stadium loaded, when a small game file came
+  back from the file cache as zeros. Bad reads are no longer cached, and a
+  file read badly is read again from the disc.
+- **Fix:** 20XX Falcon froze in the air, until hit, after shining off a
+  ledge with B held, and rolled when the shine ended in the air. It now
+  falls, as Fox's shine does.
+- **Fix:** zip installs (the HD pack, and updates) no longer fail on some
+  files as "damaged".
+- Both players need v1.1.02 for online matches.
+
+## Also in v1.1.01
 
 - **20XX Falcon's shine works like Fox's.** His grounded down-B (the fiery
   explosion, same 10% hit) now comes out on frame 1, can be jump-cancelled
