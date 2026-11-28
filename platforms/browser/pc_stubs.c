@@ -168,6 +168,9 @@ void pc_file_cache_put(const char* filename, const void* data, size_t size) {
     (void)size;
 }
 void pc_file_cache_start_prewarm(void) {}
+void pc_file_cache_drop(const char* filename) {
+    (void) filename;
+}
 bool pc_file_cache_require(const char* filename) {
     (void)filename;
     return false;

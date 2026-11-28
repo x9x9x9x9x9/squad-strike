@@ -151,6 +151,19 @@ void ftCa_SpecialLw_Anim(HSD_GObj* gobj)
     Fighter* fp = GET_FIGHTER(gobj);
     PAD_STACK(16);
     if (!ftAnim_IsFramesRemaining(gobj)) {
+#ifdef TARGET_PC
+        /* The 20XX shine, run off a ledge, ends in the air as Fox's does,
+         * falling: SpecialLwEndAir is the Falcon Kick's flip, which made
+         * Falcon roll in the air there (2026-11-28). */
+        if (fp->ground_or_air != GA_Ground && ftVariant_IsFalcon20xx(fp)) {
+            fp->cmd_vars[2] = 0;
+            fp->cmd_vars[1] = 0;
+            fp->cmd_vars[0] = 0;
+            fp->x2210.throw_flags = 0;
+            ftCommon_8007D92C(gobj);
+            return;
+        }
+#endif
         if (fp->ground_or_air == GA_Ground) {
             ftCa_SpecialLw_Anim_inline(gobj, 0);
         } else {
