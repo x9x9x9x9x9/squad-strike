@@ -303,6 +303,10 @@ Fuck no. This shit was made with Claude over the course of a week. Sure I had to
   renderer. melee-pc itself builds on
   [doldecomp/melee](https://github.com/doldecomp/melee),
   [aurora](https://github.com/encounter/aurora) and SDL3.
+- **[melee-pc TagFighter](https://github.com/Joyastick/melee-pc-TagFighter)**
+  by **Joyastick**: an inspiration for this mod. Built on the same melee-pc
+  port, it turns Melee into a tag fighter, with assists and tag-ins for every
+  character.
 - **[ACE build](https://github.com/Chri222k/ACE-BUILD-PUBLIC-)** by
   **Chri222k** and the ACE team: Metal Cavern and WarioWare, with their
   music and stage select icons.
