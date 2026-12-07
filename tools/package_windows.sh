@@ -101,6 +101,7 @@ bash "${ROOT_DIR}/tools/fetch_sdremix.sh" "${STAGE_DIR}"
 # A double-clicked run loses its console on exit, so ship a launcher that
 # turns on verbose logging, records the environment, and stays open.
 cp "${ROOT_DIR}/tools/windows/RUN-AND-LOG.bat" "${STAGE_DIR}/"
+cp "${ROOT_DIR}/tools/windows/KIRBY-HAT-TEST.bat" "${STAGE_DIR}/"  # TEMP
 
 # Without a seed, every pipeline is compiled the first time it is used, which
 # is what players hit as stuttering. Machines that have played for a while
