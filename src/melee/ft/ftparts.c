@@ -1060,6 +1060,14 @@ void ftParts_80075650(Fighter_GObj* arg0, HSD_JObj* jobj, DObjList* arg2)
             }
         }
     }
+#ifdef TARGET_PC
+    /* The GameCube never set the count here, and nothing read it until
+     * ftParts_DObjInList: with it left at 0, every part a table hides in
+     * this list was skipped, so a Kirby copy hat drew all its models at once
+     * (2026-12-07: the grey Falcon/Ganondorf helmet during Falcon Punch was
+     * the hat's second model, never hidden). */
+    arg2->count = var_r30;
+#endif
 }
 
 void ftParts_JObjSetRotation(HSD_JObj* jobj, Vec4* quat)
