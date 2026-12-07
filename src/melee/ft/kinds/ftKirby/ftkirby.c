@@ -3316,6 +3316,9 @@ void ftKb_SpecialN_800EFAF0(Fighter_GObj* gobj)
     ftKb_SpecialN_800EFAF0_inline(gobj);
 }
 
+#ifdef TARGET_PC
+static void kbhat_dump(Fighter* fp, const char* tag); /* TEMP-KBHAT */
+#endif
 static inline void ftKb_LoadHat(Fighter_GObj* gobj, Fighter* fp,
                                 KirbyHatStruct* hat)
 {
@@ -3327,6 +3330,9 @@ static inline void ftKb_LoadHat(Fighter_GObj* gobj, Fighter* fp,
     ftParts_80075650(gobj, fp->u.kb.hat.jobj, &fp->u.kb.hat.x14);
     ftParts_8007487C(&hat->desc, &fp->u.kb.hat.x24, 0, &fp->u.kb.hat.x14,
                      &fp->u.kb.hat.x14);
+#ifdef TARGET_PC
+    kbhat_dump(fp, "hat");
+#endif
 }
 
 void ftKb_SpecialN_800EFB4C(HSD_GObj* gobj)
@@ -3641,6 +3647,46 @@ void ftKb_SpecialN_800F0F5C(Fighter_GObj* gobj)
     ftCo_UnloadDynamicBones(fp);
 }
 
+
+#ifdef TARGET_PC
+/* TEMP-KBHAT: dump each hat DObj's material and textures */
+static void kbhat_dump(Fighter* fp, const char* tag)
+{
+    int i;
+    DObjList* l = &fp->u.kb.hat.x14;
+    OSReport("KBHAT %s: %d dobjs\n", tag, (int) l->count);
+    for (i = 0; l->data != NULL && i < l->count && i < 32; i++) {
+        HSD_DObj* d = l->data[i];
+        HSD_MObj* m = d ? d->mobj : NULL;
+        HSD_TObj* t;
+        int nt = 0;
+        if (d == NULL) { OSReport("  [%d] NULL\n", i); continue; }
+        OSReport("  [%d] dflags=%08x mobj=%p rm=%08x mat=%p pe=%p aobj=%p",
+                 i, (unsigned) d->flags, (void*) m, m ? (unsigned) m->rendermode : 0u,
+                 m ? (void*) m->mat : NULL, m ? (void*) m->pe : NULL,
+                 m ? (void*) m->aobj : NULL);
+        if (m && m->mat) {
+            OSReport(" diff=%02x%02x%02x%02x amb=%02x%02x%02x spec=%02x%02x%02x a=%.2f",
+                     m->mat->diffuse.r, m->mat->diffuse.g, m->mat->diffuse.b, m->mat->diffuse.a,
+                     m->mat->ambient.r, m->mat->ambient.g, m->mat->ambient.b,
+                     m->mat->specular.r, m->mat->specular.g, m->mat->specular.b,
+                     m->mat->alpha);
+        }
+        OSReport("\n");
+        for (t = m ? m->tobj : NULL; t != NULL; t = t->next, nt++) {
+            OSReport("     tobj id=%d src=%d flags=%08x blend=%.2f img=%p",
+                     t->id, t->src, (unsigned) t->flags, t->blending, (void*) t->imagedesc);
+            if (t->imagedesc) {
+                OSReport(" %ux%u fmt=%d ptr=%08x", t->imagedesc->width,
+                         t->imagedesc->height, t->imagedesc->format,
+                         (unsigned) (uintptr_t) t->imagedesc->image_ptr);
+            }
+            OSReport(" tlut=%p aobj=%p\n", (void*) t->tlut, (void*) t->aobj);
+        }
+    }
+}
+#endif
+
 /// Load a hat that replaces fighter parts; counterpart of
 /// ftKb_SpecialN_800EF69C.
 static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
@@ -3679,6 +3725,9 @@ kbskip:;
     ftKb_SpecialN_800EF0E4(gobj, arg1, part_dobj_indices);
     ftKb_SpecialN_800EF35C(gobj, arg1, part_dobj_indices);
     ftKb_SpecialN_800EF438(gobj, hat);
+#ifdef TARGET_PC
+    kbhat_dump(fp, "parts");
+#endif
 }
 
 void ftKb_SpecialN_800F0FC0(Fighter_GObj* gobj)
