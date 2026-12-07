@@ -3238,10 +3238,61 @@ static int kbhat_hidden(DObjList* l)
 }
 #endif
 
+#ifdef TARGET_PC
+static void ftKb_SetHatDObjsHidden(DObjList* list, bool hidden)
+{
+    u32 i;
+    if (list->data == NULL) {
+        return;
+    }
+    for (i = 0; i < list->count; i++) {
+        HSD_DObj* dobj = list->data[i];
+        if (dobj == NULL) {
+            continue;
+        }
+        if (hidden) {
+            HSD_DObjSetFlags(dobj, 1);
+        } else {
+            HSD_DObjClearFlags(dobj, 1);
+        }
+    }
+}
+
+/* A copy that swaps out Kirby's body -- Donkey Kong's, and the others that
+ * load through ftKb_LoadHatParts -- brings two bodies: hat.x14, drawn
+ * normally, and hat.x1C, drawn while Kirby is metal. The hook below switches
+ * them through the parts table in hat.x24, but only a hat with a model of its
+ * own (hat.jobj) ever fills that table in, so for these copies it is empty
+ * and both bodies stayed on: the metal one drew over the other (2026-12-07:
+ * Kirby's Donkey Kong copy was a silver "mess of goo"). With no table,
+ * switch the two lists whole, following the hook's own branches: the metal
+ * group (2) is x1C, every other group is x14, and the inflated bodies
+ * (model variants 2-6) hide the hat. The Game & Watch copy fills the table
+ * in (ftKb_SpecialN_800F14B4), so it is left to the hook. */
+static void ftKb_PartsHatVis(Fighter* fp, int group, bool show)
+{
+    DObjList* list;
+    s8 idx = fp->x5F4_arr[0].idx;
+    if (fp->u.kb.hat.x14.data == NULL || fp->u.kb.hat.jobj != NULL ||
+        fp->u.kb.hat.x24.model_num != 0)
+    {
+        return;
+    }
+    list = (group == 2) ? &fp->u.kb.hat.x1C : &fp->u.kb.hat.x14;
+    if (show && idx >= 2 && idx <= 6) {
+        show = false;
+    }
+    ftKb_SetHatDObjsHidden(list, !show);
+}
+#endif
+
 void ftKb_UnkIntBoolFunc0(Fighter* fp, int arg1, bool arg2)
 {
 #ifdef TARGET_PC
-    if (fp->u.kb.hat.x14.data != NULL && kbhat_calls < 400) { /* TEMP-KBHAT */
+    if (fp->x2226_b5 || fp->x2227_b3 || fp->is_metal) { /* TEMP-KBHAT */
+        kbhat_calls = 0;
+    }
+    if (fp->u.kb.hat.x14.data != NULL && kbhat_calls < 80) { /* TEMP-KBHAT */
         kbhat_calls++;
         OSReport("KBHAT hook g%d %s jobj=%p idx0=%d metal=%d b5=%d b3=%d hidden: kb %d/%d metal %d/%d hat %d/%d hatm %d/%d\n",
                  arg1, arg2 ? "show" : "hide", (void*) fp->u.kb.hat.jobj,
@@ -3253,6 +3304,7 @@ void ftKb_UnkIntBoolFunc0(Fighter* fp, int arg1, bool arg2)
                  fp->u.kb.hat.jobj ? -1 : kbhat_hidden(&fp->u.kb.hat.x1C),
                  fp->u.kb.hat.jobj ? -1 : (int) fp->u.kb.hat.x1C.count);
     }
+    ftKb_PartsHatVis(fp, arg1, arg2);
 #endif
     if (fp->u.kb.hat.x14.data != NULL) {
         if (arg2) {
@@ -3768,13 +3820,6 @@ kbskip:;
             OSReport("  x1C[%d] dflags=%08x rm=%08x tobj=%p\n", i,
                      d ? (unsigned) d->flags : 0u, m ? (unsigned) m->rendermode : 0u,
                      m ? (void*) m->tobj : NULL);
-        }
-        if (getenv("MELEE_KB_HAT_FIX") != NULL) {
-            ftParts_8007487C(&DP(struct ftData_x8, fp->ft_data->x8)->x0,
-                             &fp->u.kb.hat.x24, fp->costume_id,
-                             &fp->u.kb.hat.x14, &fp->u.kb.hat.x1C);
-            OSReport("KBHAT fix: x24 from Kirby's own table, model_num=%d\n",
-                     (int) fp->u.kb.hat.x24.model_num);
         }
         kbhat_calls = 0;
     }
