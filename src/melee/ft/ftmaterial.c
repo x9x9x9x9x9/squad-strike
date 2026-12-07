@@ -273,23 +273,6 @@ void ftMaterial_800BF6BC(Fighter* fp, HSD_MObj* mobj, HSD_TExp* texp)
             chk1 = 1;
             sp168 = overlay->x2C_hex;
         }
-#ifdef TARGET_PC
-        if (fp->kind == Ft_Kind_Kirby || fp->kind == Ft_Kind_Captain) { /* TEMP-KBHAT */
-            static int last[2] = { -1, -1 };
-            int key = (int) (chk1 ? (sp168.r | sp168.g << 8 | sp168.b << 16) ^ (sp168.a << 24) : -2) ^
-                      (fp->x61D << 3) ^ (fp->x2223_b2 << 1) ^ (overlay->x7C_color_enable << 2);
-            int w = fp->kind == Ft_Kind_Kirby;
-            if (key != last[w]) {
-                last[w] = key;
-                OSReport("KBHAT mat kind=%d chk=%d col=%02x%02x%02x%02x a61D=%02x b2=%d sub=%d en=%d hex=%02x%02x%02x%02x fpc=%02x%02x%02x%02x light=%d\n",
-                         fp->kind, chk1, sp168.r, sp168.g, sp168.b, sp168.a, fp->x61D,
-                         fp->x2223_b2, var_r5, overlay->x7C_color_enable,
-                         overlay->x2C_hex.r, overlay->x2C_hex.g, overlay->x2C_hex.b, overlay->x2C_hex.a,
-                         fp->x610_color_rgba[0].r, fp->x610_color_rgba[0].g, fp->x610_color_rgba[0].b, fp->x610_color_rgba[0].a,
-                         overlay->x7C_light_enable);
-            }
-        }
-#endif
         if (chk1 != 0) {
             sp_cnst1 = ftMaterial_803C6A44;
             reg1 = lbGetFreeColorRegister(0, mobj, texp);

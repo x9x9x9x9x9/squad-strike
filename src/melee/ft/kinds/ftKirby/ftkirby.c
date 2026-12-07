@@ -1,5 +1,4 @@
 #include <string.h>
-#include <stdlib.h> /* TEMP-KBHAT */
 #include "ftkirby.h"
 
 #include <stdbool.h>
@@ -2979,22 +2978,6 @@ void ftKb_SpecialN_800EF0E4(Fighter_GObj* gobj, int arg1, u8* arg2)
         ftKb_SpecialN_800EF0E4_find_bone(fp, &insert_part_idx, &arg2_idx,
                                          &jobj);
         dobj = HSD_DObjLoadDesc(DP(HSD_DObjDesc, current_joint->u.dobjdesc));
-#ifdef TARGET_PC
-        { /* TEMP-KBHAT */
-            int n = 0; HSD_DObj* d; int env = 0, pobjs = 0;
-            for (d = dobj; d != NULL; d = d->next) {
-                HSD_PObj* po;
-                n++;
-                for (po = d->pobj; po != NULL; po = po->next) {
-                    pobjs++;
-                    if (pobj_type(po) == POBJ_ENVELOPE) env++;
-                }
-            }
-            OSReport("KBHAT joint %d -> part %d (arg2 %d) dobjs=%d pobjs=%d env=%d flags=%08x\n",
-                     joint_idx, insert_part_idx, arg2_idx, n, pobjs, env,
-                     (unsigned) current_joint->flags);
-        }
-#endif
         arg2[arg2_idx] = total_dobjs;
         if (dobj != NULL) {
             tail = HSD_JObjGetDObj(jobj);
@@ -3226,47 +3209,6 @@ void ftKb_SpecialN_800EF69C(Fighter_GObj* gobj, int arg1, KirbyHatStruct* hat)
 }
 
 #ifdef TARGET_PC
-/* TEMP-KBHAT */
-static int kbhat_calls = 1000000;
-static unsigned long long kbhat_mask(DObjList* l, int max)
-{
-    unsigned long long m = 0;
-    int i;
-    for (i = 0; l->data != NULL && i < (int) l->count && i < max; i++) {
-        if (l->data[i] != NULL && (l->data[i]->flags & 1)) m |= 1ULL << i;
-    }
-    return m;
-}
-static void kbhat_jwalk(HSD_JObj* j, u32* m, int* n)
-{
-    for (; j != NULL; j = j->next) {
-        HSD_DObj* d;
-        for (d = j->u.dobj; d != NULL && !(j->flags & JOBJ_INSTANCE); d = d->next) {
-            if (*n < 32 && (d->flags & 1)) *m |= 1u << *n;
-            (*n)++;
-        }
-        if (!(j->flags & JOBJ_INSTANCE)) kbhat_jwalk(j->child, m, n);
-    }
-}
-static u32 kbhat_jmask(HSD_JObj* j)
-{
-    u32 m = 0;
-    int n = 0;
-    if (j == NULL) return 0;
-    kbhat_jwalk(j, &m, &n);
-    return m | ((u32) n << 24);
-}
-static int kbhat_hidden(DObjList* l)
-{
-    int i, n = 0;
-    for (i = 0; l->data != NULL && i < l->count && i < 64; i++) {
-        if (l->data[i] != NULL && (l->data[i]->flags & 1)) n++;
-    }
-    return n;
-}
-#endif
-
-#ifdef TARGET_PC
 static void ftKb_SetHatDObjsHidden(DObjList* list, bool hidden)
 {
     u32 i;
@@ -3317,38 +3259,6 @@ static void ftKb_PartsHatVis(Fighter* fp, int group, bool show)
 void ftKb_UnkIntBoolFunc0(Fighter* fp, int arg1, bool arg2)
 {
 #ifdef TARGET_PC
-    { /* TEMP-KBHAT: log 60 calls after any model-variant change */
-        static int last_sig = -1;
-        int sig = 0, m;
-        for (m = 0; m < fp->x5AC.model_num && m < 8; m++) {
-            sig = sig * 31 + fp->x5F4_arr[m].idx + 1;
-        }
-        if (sig != last_sig) {
-            last_sig = sig;
-            kbhat_calls = 0;
-            OSReport("KBHAT variants motion=%d:", (int) fp->motion_id);
-            for (m = 0; m < fp->x5AC.model_num && m < 8; m++) {
-                OSReport(" [%d]=%d", m, (int) fp->x5F4_arr[m].idx);
-            }
-            OSReport(" model_num kb=%d hat=%d\n", (int) fp->x5AC.model_num,
-                     (int) fp->u.kb.hat.x24.model_num);
-        }
-    }
-    if (fp->u.kb.hat.x14.data != NULL && kbhat_calls < 60) { /* TEMP-KBHAT */
-        kbhat_calls++;
-        OSReport("KBHAT masks kb=%016llx hat=%08x\n",
-                 (unsigned long long) kbhat_mask(&fp->dobj_list, 64),
-                 (unsigned) kbhat_jmask(fp->u.kb.hat.jobj));
-        OSReport("KBHAT hook g%d %s jobj=%p idx0=%d metal=%d b5=%d b3=%d hidden: kb %d/%d metal %d/%d hat %d/%d hatm %d/%d\n",
-                 arg1, arg2 ? "show" : "hide", (void*) fp->u.kb.hat.jobj,
-                 (int) fp->x5F4_arr[0].idx, (int) fp->is_metal,
-                 (int) fp->x2226_b5, (int) fp->x2227_b3,
-                 kbhat_hidden(&fp->dobj_list), (int) fp->dobj_list.count,
-                 kbhat_hidden(&fp->x203C), (int) fp->x203C.count,
-                 kbhat_hidden(&fp->u.kb.hat.x14), (int) fp->u.kb.hat.x14.count,
-                 fp->u.kb.hat.jobj ? -1 : kbhat_hidden(&fp->u.kb.hat.x1C),
-                 fp->u.kb.hat.jobj ? -1 : (int) fp->u.kb.hat.x1C.count);
-    }
     ftKb_PartsHatVis(fp, arg1, arg2);
 #endif
     if (fp->u.kb.hat.x14.data != NULL) {
@@ -3440,9 +3350,6 @@ void ftKb_SpecialN_800EFAF0(Fighter_GObj* gobj)
     ftKb_SpecialN_800EFAF0_inline(gobj);
 }
 
-#ifdef TARGET_PC
-static void kbhat_dump(Fighter* fp, const char* tag); /* TEMP-KBHAT */
-#endif
 static inline void ftKb_LoadHat(Fighter_GObj* gobj, Fighter* fp,
                                 KirbyHatStruct* hat)
 {
@@ -3454,35 +3361,6 @@ static inline void ftKb_LoadHat(Fighter_GObj* gobj, Fighter* fp,
     ftParts_80075650(gobj, fp->u.kb.hat.jobj, &fp->u.kb.hat.x14);
     ftParts_8007487C(&hat->desc, &fp->u.kb.hat.x24, 0, &fp->u.kb.hat.x14,
                      &fp->u.kb.hat.x14);
-#ifdef TARGET_PC
-    kbhat_dump(fp, "hat");
-    kbhat_calls = 0;
-    { /* TEMP-KBHAT: the hat's parts table */
-        FtPartsVis* vv[2] = { &fp->u.kb.hat.x24, &fp->x5AC };
-        int g, i, j, k, w;
-        for (w = 0; w < 2; w++) {
-        FtPartsVis* v = vv[w];
-        OSReport("KBHAT table %s\n", w ? "kirby x5AC" : "hat x24");
-        OSReport("KBHAT hat x24 model_num=%d jmask=%08x\n", (int) v->model_num,
-                 (unsigned) kbhat_jmask(fp->u.kb.hat.jobj));
-        for (g = 0; g < 5; g++) {
-            FtPartsVisLookup* lk = v->xC[g];
-            if (lk == NULL) { OSReport("  g%d none\n", g); continue; }
-            for (i = 0; i < (int) v->model_num; i++) {
-                OSReport("  g%d slot%d:", g, i);
-                for (j = 0; j < lk[i].x0; j++) {
-                    TempS* t = &DP(TempS, lk[i].x4)[j];
-                    u8* ix = DP(u8, t->x4);
-                    OSReport(" v%d{", j);
-                    for (k = 0; k < t->x0; k++) OSReport("%d,", ix[k]);
-                    OSReport("}");
-                }
-                OSReport("\n");
-            }
-        }
-        }
-    }
-#endif
 }
 
 void ftKb_SpecialN_800EFB4C(HSD_GObj* gobj)
@@ -3797,46 +3675,6 @@ void ftKb_SpecialN_800F0F5C(Fighter_GObj* gobj)
     ftCo_UnloadDynamicBones(fp);
 }
 
-
-#ifdef TARGET_PC
-/* TEMP-KBHAT: dump each hat DObj's material and textures */
-static void kbhat_dump(Fighter* fp, const char* tag)
-{
-    int i;
-    DObjList* l = &fp->u.kb.hat.x14;
-    OSReport("KBHAT %s: %d dobjs\n", tag, (int) l->count);
-    for (i = 0; l->data != NULL && i < l->count && i < 32; i++) {
-        HSD_DObj* d = l->data[i];
-        HSD_MObj* m = d ? d->mobj : NULL;
-        HSD_TObj* t;
-        int nt = 0;
-        if (d == NULL) { OSReport("  [%d] NULL\n", i); continue; }
-        OSReport("  [%d] dflags=%08x mobj=%p rm=%08x mat=%p pe=%p aobj=%p",
-                 i, (unsigned) d->flags, (void*) m, m ? (unsigned) m->rendermode : 0u,
-                 m ? (void*) m->mat : NULL, m ? (void*) m->pe : NULL,
-                 m ? (void*) m->aobj : NULL);
-        if (m && m->mat) {
-            OSReport(" diff=%02x%02x%02x%02x amb=%02x%02x%02x spec=%02x%02x%02x a=%.2f",
-                     m->mat->diffuse.r, m->mat->diffuse.g, m->mat->diffuse.b, m->mat->diffuse.a,
-                     m->mat->ambient.r, m->mat->ambient.g, m->mat->ambient.b,
-                     m->mat->specular.r, m->mat->specular.g, m->mat->specular.b,
-                     m->mat->alpha);
-        }
-        OSReport("\n");
-        for (t = m ? m->tobj : NULL; t != NULL; t = t->next, nt++) {
-            OSReport("     tobj id=%d src=%d flags=%08x blend=%.2f img=%p",
-                     t->id, t->src, (unsigned) t->flags, t->blending, (void*) t->imagedesc);
-            if (t->imagedesc) {
-                OSReport(" %ux%u fmt=%d ptr=%08x", t->imagedesc->width,
-                         t->imagedesc->height, t->imagedesc->format,
-                         (unsigned) (uintptr_t) t->imagedesc->image_ptr);
-            }
-            OSReport(" tlut=%p aobj=%p\n", (void*) t->tlut, (void*) t->aobj);
-        }
-    }
-}
-#endif
-
 /// Load a hat that replaces fighter parts; counterpart of
 /// ftKb_SpecialN_800EF69C.
 static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
@@ -3852,17 +3690,11 @@ static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
      * fills kept an old pointer, which the Game & Watch copy's part table
      * then hid (2026-11-26: a crash reading address -1 as Kirby swallowed
      * Game & Watch). Empty slots are NULL, and ftParts skips those. */
-    /* TEMP-KBHAT: A/B switch while chasing the Donkey Kong copy */
-    int kbtest = getenv("MELEE_KB_HAT_TEST") ? atoi(getenv("MELEE_KB_HAT_TEST")) : 0;
-    OSReport("KBHAT load kind=%d test=%d costume=%d\n", arg1, kbtest, fp->costume_id);
-    if (fp->u.kb.hat.x14.data != NULL && !(kbtest & 1)) {
+    if (fp->u.kb.hat.x14.data != NULL) {
         memset(fp->u.kb.hat.x14.data, 0, fighter_x2040_alloc_data.size);
     }
-    if (fp->u.kb.hat.x1C.data != NULL && !(kbtest & 1)) {
+    if (fp->u.kb.hat.x1C.data != NULL) {
         memset(fp->u.kb.hat.x1C.data, 0, fighter_x2040_alloc_data.size);
-    }
-    if (kbtest & 2) {
-        goto kbskip;
     }
     /* A hat that replaces parts never sets up hat.x24, the parts table the
      * model hooks read while it is on, so it held whatever the fighter
@@ -3870,30 +3702,10 @@ static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
      * 2026-11-26: a crash reading a junk table pointer as Kirby, with the
      * Game & Watch copy, cast his shadow. An empty table hides nothing. */
     memset(&fp->u.kb.hat.x24, 0, sizeof(fp->u.kb.hat.x24));
-kbskip:;
 #endif
     ftKb_SpecialN_800EF0E4(gobj, arg1, part_dobj_indices);
     ftKb_SpecialN_800EF35C(gobj, arg1, part_dobj_indices);
     ftKb_SpecialN_800EF438(gobj, hat);
-#ifdef TARGET_PC
-    kbhat_dump(fp, "parts");
-    { /* TEMP-KBHAT */
-        DObjList* l = &fp->u.kb.hat.x1C;
-        int i;
-        OSReport("KBHAT kirby dobj_list=%d x203C=%d hat x14=%d x1C=%d x24.model_num=%d\n",
-                 (int) fp->dobj_list.count, (int) fp->x203C.count,
-                 (int) fp->u.kb.hat.x14.count, (int) l->count,
-                 (int) fp->u.kb.hat.x24.model_num);
-        for (i = 0; l->data != NULL && i < l->count && i < 32; i++) {
-            HSD_DObj* d = l->data[i];
-            HSD_MObj* m = d ? d->mobj : NULL;
-            OSReport("  x1C[%d] dflags=%08x rm=%08x tobj=%p\n", i,
-                     d ? (unsigned) d->flags : 0u, m ? (unsigned) m->rendermode : 0u,
-                     m ? (void*) m->tobj : NULL);
-        }
-        kbhat_calls = 0;
-    }
-#endif
 }
 
 void ftKb_SpecialN_800F0FC0(Fighter_GObj* gobj)

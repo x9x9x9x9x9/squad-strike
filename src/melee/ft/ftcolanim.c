@@ -112,11 +112,6 @@ void ftCo_800BFFAC(Fighter* fp)
 
 bool ftCo_800BFFD0(Fighter* fp, FtColAnim arg1, int arg2)
 {
-#ifdef TARGET_PC
-    if (fp->kind == Ft_Kind_Kirby || fp->kind == Ft_Kind_Captain) { /* TEMP-KBHAT */
-        OSReport("KBHAT colanim kind=%d %d arg2=%d\n", fp->kind, (int) arg1, arg2);
-    }
-#endif
     if (arg1 >= FtColAnim_SpycloakStart) {
         if (lb_800144C8(&fp->x508, Fighter_804D6538,
                         arg1 -= FtColAnim_SpycloakStart, arg2))
