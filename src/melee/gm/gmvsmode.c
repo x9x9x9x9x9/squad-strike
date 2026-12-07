@@ -219,6 +219,22 @@ void onEnterDebugVs(GameModeState* state)
             start->rules.stkind = GRACE_STKIND;
         }
     }
+    /* MELEE_DEBUG_VS_P1 / _P2=<CharacterKind>: the fighters in the debug
+     * match, so a scripted run can pair any two (4 is Kirby, 1 Donkey
+     * Kong: the copy-ability hats). */
+    {
+        static const char* const names[2] = { "MELEE_DEBUG_VS_P1",
+                                               "MELEE_DEBUG_VS_P2" };
+        for (i = 0; i < 2; i++) {
+            const char* v = getenv(names[i]);
+            if (v != NULL) {
+                int k = atoi(v);
+                if (k >= 0 && k < CKind_Playable_Count) {
+                    start->players[i].ckind = (CharacterKind) k;
+                }
+            }
+        }
+    }
     if (getenv("MELEE_DEBUG_VS") != NULL && strcmp(getenv("MELEE_DEBUG_VS"), "cpu") == 0) {
         start->players[1].slot_type = Gm_PKind_Cpu;
     } else if (getenv("MELEE_DEBUG_VS") != NULL && strcmp(getenv("MELEE_DEBUG_VS"), "cpu4") == 0) {

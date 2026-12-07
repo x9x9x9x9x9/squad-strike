@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdlib.h> /* TEMP-KBHAT */
 #include "ftkirby.h"
 
 #include <stdbool.h>
@@ -2978,6 +2979,22 @@ void ftKb_SpecialN_800EF0E4(Fighter_GObj* gobj, int arg1, u8* arg2)
         ftKb_SpecialN_800EF0E4_find_bone(fp, &insert_part_idx, &arg2_idx,
                                          &jobj);
         dobj = HSD_DObjLoadDesc(DP(HSD_DObjDesc, current_joint->u.dobjdesc));
+#ifdef TARGET_PC
+        { /* TEMP-KBHAT */
+            int n = 0; HSD_DObj* d; int env = 0, pobjs = 0;
+            for (d = dobj; d != NULL; d = d->next) {
+                HSD_PObj* po;
+                n++;
+                for (po = d->pobj; po != NULL; po = po->next) {
+                    pobjs++;
+                    if (pobj_type(po) == POBJ_ENVELOPE) env++;
+                }
+            }
+            OSReport("KBHAT joint %d -> part %d (arg2 %d) dobjs=%d pobjs=%d env=%d flags=%08x\n",
+                     joint_idx, insert_part_idx, arg2_idx, n, pobjs, env,
+                     (unsigned) current_joint->flags);
+        }
+#endif
         arg2[arg2_idx] = total_dobjs;
         if (dobj != NULL) {
             tail = HSD_JObjGetDObj(jobj);
@@ -3639,11 +3656,17 @@ static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
      * fills kept an old pointer, which the Game & Watch copy's part table
      * then hid (2026-11-26: a crash reading address -1 as Kirby swallowed
      * Game & Watch). Empty slots are NULL, and ftParts skips those. */
-    if (fp->u.kb.hat.x14.data != NULL) {
+    /* TEMP-KBHAT: A/B switch while chasing the Donkey Kong copy */
+    int kbtest = getenv("MELEE_KB_HAT_TEST") ? atoi(getenv("MELEE_KB_HAT_TEST")) : 0;
+    OSReport("KBHAT load kind=%d test=%d costume=%d\n", arg1, kbtest, fp->costume_id);
+    if (fp->u.kb.hat.x14.data != NULL && !(kbtest & 1)) {
         memset(fp->u.kb.hat.x14.data, 0, fighter_x2040_alloc_data.size);
     }
-    if (fp->u.kb.hat.x1C.data != NULL) {
+    if (fp->u.kb.hat.x1C.data != NULL && !(kbtest & 1)) {
         memset(fp->u.kb.hat.x1C.data, 0, fighter_x2040_alloc_data.size);
+    }
+    if (kbtest & 2) {
+        goto kbskip;
     }
     /* A hat that replaces parts never sets up hat.x24, the parts table the
      * model hooks read while it is on, so it held whatever the fighter
@@ -3651,6 +3674,7 @@ static inline void ftKb_LoadHatParts(Fighter_GObj* gobj, int arg1,
      * 2026-11-26: a crash reading a junk table pointer as Kirby, with the
      * Game & Watch copy, cast his shadow. An empty table hides nothing. */
     memset(&fp->u.kb.hat.x24, 0, sizeof(fp->u.kb.hat.x24));
+kbskip:;
 #endif
     ftKb_SpecialN_800EF0E4(gobj, arg1, part_dobj_indices);
     ftKb_SpecialN_800EF35C(gobj, arg1, part_dobj_indices);
