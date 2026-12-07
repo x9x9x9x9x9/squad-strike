@@ -3225,8 +3225,35 @@ void ftKb_SpecialN_800EF69C(Fighter_GObj* gobj, int arg1, KirbyHatStruct* hat)
     }
 }
 
+#ifdef TARGET_PC
+/* TEMP-KBHAT */
+static int kbhat_calls = 1000000;
+static int kbhat_hidden(DObjList* l)
+{
+    int i, n = 0;
+    for (i = 0; l->data != NULL && i < l->count && i < 64; i++) {
+        if (l->data[i] != NULL && (l->data[i]->flags & 1)) n++;
+    }
+    return n;
+}
+#endif
+
 void ftKb_UnkIntBoolFunc0(Fighter* fp, int arg1, bool arg2)
 {
+#ifdef TARGET_PC
+    if (fp->u.kb.hat.x14.data != NULL && kbhat_calls < 400) { /* TEMP-KBHAT */
+        kbhat_calls++;
+        OSReport("KBHAT hook g%d %s jobj=%p idx0=%d metal=%d b5=%d b3=%d hidden: kb %d/%d metal %d/%d hat %d/%d hatm %d/%d\n",
+                 arg1, arg2 ? "show" : "hide", (void*) fp->u.kb.hat.jobj,
+                 (int) fp->x5F4_arr[0].idx, (int) fp->is_metal,
+                 (int) fp->x2226_b5, (int) fp->x2227_b3,
+                 kbhat_hidden(&fp->dobj_list), (int) fp->dobj_list.count,
+                 kbhat_hidden(&fp->x203C), (int) fp->x203C.count,
+                 kbhat_hidden(&fp->u.kb.hat.x14), (int) fp->u.kb.hat.x14.count,
+                 fp->u.kb.hat.jobj ? -1 : kbhat_hidden(&fp->u.kb.hat.x1C),
+                 fp->u.kb.hat.jobj ? -1 : (int) fp->u.kb.hat.x1C.count);
+    }
+#endif
     if (fp->u.kb.hat.x14.data != NULL) {
         if (arg2) {
             if (fp->u.kb.hat.jobj != NULL) {
@@ -3332,6 +3359,7 @@ static inline void ftKb_LoadHat(Fighter_GObj* gobj, Fighter* fp,
                      &fp->u.kb.hat.x14);
 #ifdef TARGET_PC
     kbhat_dump(fp, "hat");
+    kbhat_calls = 0;
 #endif
 }
 
@@ -3727,6 +3755,29 @@ kbskip:;
     ftKb_SpecialN_800EF438(gobj, hat);
 #ifdef TARGET_PC
     kbhat_dump(fp, "parts");
+    { /* TEMP-KBHAT */
+        DObjList* l = &fp->u.kb.hat.x1C;
+        int i;
+        OSReport("KBHAT kirby dobj_list=%d x203C=%d hat x14=%d x1C=%d x24.model_num=%d\n",
+                 (int) fp->dobj_list.count, (int) fp->x203C.count,
+                 (int) fp->u.kb.hat.x14.count, (int) l->count,
+                 (int) fp->u.kb.hat.x24.model_num);
+        for (i = 0; l->data != NULL && i < l->count && i < 32; i++) {
+            HSD_DObj* d = l->data[i];
+            HSD_MObj* m = d ? d->mobj : NULL;
+            OSReport("  x1C[%d] dflags=%08x rm=%08x tobj=%p\n", i,
+                     d ? (unsigned) d->flags : 0u, m ? (unsigned) m->rendermode : 0u,
+                     m ? (void*) m->tobj : NULL);
+        }
+        if (getenv("MELEE_KB_HAT_FIX") != NULL) {
+            ftParts_8007487C(&DP(struct ftData_x8, fp->ft_data->x8)->x0,
+                             &fp->u.kb.hat.x24, fp->costume_id,
+                             &fp->u.kb.hat.x14, &fp->u.kb.hat.x1C);
+            OSReport("KBHAT fix: x24 from Kirby's own table, model_num=%d\n",
+                     (int) fp->u.kb.hat.x24.model_num);
+        }
+        kbhat_calls = 0;
+    }
 #endif
 }
 
