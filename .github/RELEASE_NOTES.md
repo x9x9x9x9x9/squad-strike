@@ -6,7 +6,18 @@ and credits are on the [project page](https://github.com/x9x9x9x9x9/squad-strike
 
 You need your own **Super Smash Bros. Melee NTSC-U 1.02 (GALE01)** disc image.
 
-## What's new in v1.1.02
+## What's new in v1.1.03
+
+- **Fix:** Kirby's Donkey Kong copy drew as silver "goo". The copy brings a
+  normal body and a metal-box body, and the metal one was always drawn over
+  the other. Kirby now wears DK's fur hood. The other copies that swap
+  Kirby's body are switched the same way.
+- **Fix:** Kirby vanished and his Falcon or Ganondorf helmet turned grey
+  during Falcon Punch and Warlock Punch: the helmet's second model was never
+  hidden. A brief white flash on the helmet as the punch starts remains.
+- Both players need v1.1.03 for online matches.
+
+## Also in v1.1.02
 
 - **Other HD textures (Graphics).** Turns on the Melee HD texture pack by the
   Melee HD team: HD menus, character select, HUD, hit effects, stages and
