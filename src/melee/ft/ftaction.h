@@ -13,4 +13,8 @@
 /* 073354 */ void ftAction_80073354(Fighter_GObj* gobj);
 /* 07349C */ void ftAction_8007349C(Fighter_GObj* gobj);
 
+#ifdef TARGET_PC
+void ftAction_HitLogMotion(Fighter* fp, int msid);
+#endif
+
 #endif

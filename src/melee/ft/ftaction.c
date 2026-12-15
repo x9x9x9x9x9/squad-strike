@@ -299,6 +299,41 @@ void ftAction_800711DC(Fighter_GObj* gobj, CommandInfo* cmd)
 }
 
 /// @brief Spawns Hitboxes
+
+#ifdef TARGET_PC
+/* MELEE_HITBOX_LOG=1: frame data in the log. Each fighter counts the frames
+ * of its current motion state; a hitbox's line gives that count, so the same
+ * move can be timed with and without a change (SD Remix, say). */
+static int ftAction_HitLogOn(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("MELEE_HITBOX_LOG");
+        on = e != NULL && e[0] != '0';
+    }
+    return on;
+}
+
+static int ftAction_HitLogFrames[8];
+
+static int* ftAction_HitLogCounter(Fighter* fp)
+{
+    return &ftAction_HitLogFrames[fp->player_idx & 7];
+}
+
+void ftAction_HitLogMotion(Fighter* fp, int msid)
+{
+    int* n;
+    if (!ftAction_HitLogOn()) {
+        return;
+    }
+    n = ftAction_HitLogCounter(fp);
+    OSReport("HITLOG p%d kind %d motion %d -> %d after %d frames\n",
+             fp->player_idx, fp->kind, fp->motion_id, msid, *n);
+    *n = 0;
+}
+#endif
+
 void ftAction_8007121C(Fighter_GObj* gobj, CommandInfo* cmd)
 {
     Fighter* fp;
@@ -376,6 +411,15 @@ void ftAction_8007121C(Fighter_GObj* gobj, CommandInfo* cmd)
             ftColl_8007AD18(fp, hitbox);
         }
     }
+#ifdef TARGET_PC
+    if (ftAction_HitLogOn()) {
+        OSReport("HITLOG p%d kind %d motion %d frame %d anim %.2f rate %.3f hitbox %d dmg %.1f size %.2f\n",
+                 fp->player_idx, fp->kind, fp->motion_id,
+                 *ftAction_HitLogCounter(fp), fp->cur_anim_frame,
+                 fp->frame_speed_mul, hitbox - fp->x914, hitbox->damage,
+                 hitbox->scale);
+    }
+#endif
     ftCommon_80080484(fp);
 }
 
@@ -1356,6 +1400,11 @@ void ftAction_80073240(Fighter_GObj* fighter_gobj)
     Fighter* fp = fighter_gobj->user_data;
     CommandInfo* ftCommand = &fp->x3E4_fighterCmdScript;
     u32 eventCode;
+#ifdef TARGET_PC
+    if (ftAction_HitLogOn()) {
+        ++*ftAction_HitLogCounter(fp);
+    }
+#endif
     fp->x3E4_fighterCmdScript.frame_count = fp->cur_anim_frame + fp->x898_unk;
     if (fp->x3E4_fighterCmdScript.x8.u != NULL) {
         if (ftCommand->timer != F32_MAX) {

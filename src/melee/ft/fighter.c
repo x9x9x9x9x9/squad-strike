@@ -948,6 +948,9 @@ void Fighter_ChangeMotionState(Fighter_GObj* gobj, FtMotionId msid,
     MotionState* new_motion_state;
     struct Fighter_WaitAnimData* unk_struct_x18;
     s32 bone_index;
+#ifdef TARGET_PC
+    ftAction_HitLogMotion(fp, msid); /* MELEE_HITBOX_LOG */
+#endif
     u8(*unk_byte_ptr)[2];
     bool animflags_bool;
     union Struct2070 x2070;
